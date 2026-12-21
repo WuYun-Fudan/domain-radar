@@ -1,5 +1,10 @@
 # Domain Radar · 领域监测雷达
 
+[![CI](https://github.com/WuYun-Fudan/domain-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/WuYun-Fudan/domain-radar/actions/workflows/ci.yml)
+[![每周雷达](https://github.com/WuYun-Fudan/domain-radar/actions/workflows/radar.yml/badge.svg)](https://github.com/WuYun-Fudan/domain-radar/actions/workflows/radar.yml)
+![license](https://img.shields.io/badge/license-MIT-blue)
+![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
+
 把「某个研究领域的进展」自动化成一份每周翻一眼的静态报告：从 6 个公开数据源采集，做统计与对照，输出纯静态 HTML（零运行时依赖，可离线打开）。
 
 > 示例输出（固定样例数据，非真实采集）：[docs/demo/index.html](docs/demo/index.html)
@@ -37,6 +42,9 @@
 https://<你的用户名>.github.io/domain-radar/
 ```
 
+> 本项目的线上示例（含真实每周数据）：https://wuyun-fudan.github.io/domain-radar/
+```
+
 周趋势之所以能累积，是因为工作流会把 `data/history.json` 提交回仓库；其余运行时数据不入库。
 
 ### 方式二：本地跑一次，看自己的领域
@@ -44,7 +52,7 @@ https://<你的用户名>.github.io/domain-radar/
 要求 Node.js >= 20（只用内置模块，没有依赖）。
 
 ```bash
-git clone https://github.com/<你>/domain-radar.git
+git clone https://github.com/WuYun-Fudan/domain-radar.git
 cd domain-radar
 cp .env.example .env        # 填 OPENALEX_API_KEY 与 CONTACT_EMAIL
 npm run setup               # 交互式配置：领域名 + 检索词，顺带检查体量是否合适
