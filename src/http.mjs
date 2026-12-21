@@ -49,7 +49,7 @@ function parseRetryAfter(value) {
 export async function request(url, opts = {}) {
   const {
     headers = {}, timeoutMs = 25000, attempts = 3, baseDelayMs = 800,
-    parse = "json", retryOn429 = false
+    parse = "json", retryOn429 = false, retryQuota = false
   } = opts;
   const host = new URL(url).host;
   let last;
@@ -74,7 +74,11 @@ export async function request(url, opts = {}) {
       const kind = res.status === 429 ? "quota" : "server";
       last = new HttpError("HTTP " + res.status + (res.status === 429 ? "（服务端限流）" : "（服务暂时不可用）"),
         { status: res.status, kind, retryable: true });
-      if (i < attempts - 1 && (retryOn429 && kind === "quota" && wait)) { await sleep(Math.min(wait, 10000)); continue; }
+      if (i < attempts - 1 && kind === "quota" && (retryQuota || (retryOn429 && wait))) {
+        // 按秒限流：等一轮通常就能过；Retry-After 优先
+        await sleep(Math.min(wait || baseDelayMs * 2 ** (i + 1), 15000));
+        continue;
+      }
       if (i < attempts - 1 && kind === "server") { await sleep(baseDelayMs * (i + 1) ** 2); continue; }
       throw last;
     }

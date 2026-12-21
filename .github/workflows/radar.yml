@@ -26,6 +26,14 @@ jobs:
         with:
           node-version: 20
 
+      - name: 恢复年度序列缓存
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: radar-cache-${{ github.run_id }}
+          restore-keys: |
+            radar-cache-
+
       - name: 采集并生成报告
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}

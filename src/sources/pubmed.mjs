@@ -18,7 +18,7 @@ export async function esearch(client, cfg, { q, from, to, retmax = 0, sort = "",
   const u = BASE + "esearch.fcgi?db=pubmed&retmode=json&retmax=" + retmax +
     "&datetype=" + datetype + "&mindate=" + dash(from) + "&maxdate=" + dash(to) +
     "&term=" + encodeURIComponent(q) + (sort ? "&sort=" + encodeURIComponent(sort) : "");
-  const j = await client.json(withIdentity(u, cfg));
+  const j = await client.json(withIdentity(u, cfg), { retryQuota: true });
   const r = j && j.esearchresult;
   if (!r) throw new HttpError("PubMed 响应缺少 esearchresult", { kind: "parse" });
   return { count: Number(r.count) || 0, ids: r.idlist || [] };
@@ -27,7 +27,7 @@ export async function esearch(client, cfg, { q, from, to, retmax = 0, sort = "",
 export async function esummary(client, cfg, ids) {
   if (!ids || !ids.length) return [];
   const u = BASE + "esummary.fcgi?db=pubmed&retmode=json&id=" + ids.join(",");
-  const j = await client.json(withIdentity(u, cfg));
+  const j = await client.json(withIdentity(u, cfg), { retryQuota: true });
   return ids
     .map(id => j && j.result && j.result[id])
     .filter(x => x && x.uid)
@@ -41,11 +41,16 @@ async function annualSeries(client, cfg, cache, currentYear) {
   const startYear = cfg.startYear;
   const out = { ...(cached.years || {}) };
   for (let y = startYear; y <= currentYear; y++) {
-    const hit = out[y];
-    if (typeof hit === "number" && y < currentYear) { years[y] = hit; continue; }   // 历史年份不重算
-    const r = await esearch(client, cfg, { q: cfg.queries.pubmed, from: y + "-01-01", to: y + "-12-31" });
-    years[y] = r.count;
+    if (typeof out[y] === "number" && y < currentYear) { years[y] = out[y]; continue; }   // 历史年份不重算
+    try {
+      const r = await esearch(client, cfg, { q: cfg.queries.pubmed, from: y + "-01-01", to: y + "-12-31" });
+      years[y] = r.count;
+    } catch (e) {
+      // 单年失败不拖垮整条曲线：有缓存就用缓存，没有就跳过该年
+      if (typeof out[y] === "number") years[y] = out[y];
+    }
   }
+  if (!Object.keys(years).length) throw new HttpError("年度序列全部失败", { kind: "quota" });
   // 只缓存已完结年份：当年还在增长，缓存下来会让明年拿到偏低的旧值
   if (cache && cache.set) {
     const complete = {};
