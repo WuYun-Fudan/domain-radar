@@ -1,0 +1,61 @@
+name: 每周雷达
+
+# Fork 本仓库后：Settings → Secrets and variables → Actions 配置 OPENALEX_API_KEY / CONTACT_EMAIL，
+# Settings → Pages → Source 选 GitHub Actions，即可每周自动生成并发布报告。
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # 每周一 00:00 UTC（北京时间 08:00）
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 回写 data/history.json，保证周趋势能累积
+  pages: write
+  id-token: write
+
+concurrency:
+  group: weekly-radar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 采集并生成报告
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+        run: node radar.mjs --out public
+
+      - name: 回写周快照
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add data/history.json
+          if git diff --staged --quiet; then
+            echo "没有新的快照变更"
+          else
+            STAMP=$(date -u +%G-W%V)
+            git commit -m "chore: 更新周快照 $STAMP [skip ci]"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
