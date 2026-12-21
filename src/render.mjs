@@ -56,9 +56,7 @@ export function sharebar(items, opt = {}) {
       '<span class="sbar"><i style="width:' + Math.max(1.5, it.count / max * 100).toFixed(2) + '%;background:' + COLORS[i % COLORS.length] + '"></i></span>' +
       '<span class="sp">' + shown + '%</span><span class="sc">' + fmt(it.count) + "</span></div>";
   }).join("");
-  const baseNote = opt.base
-    ? (base > sum ? "占比分母 " + fmt(base) + "（全库命中）" : "占比分母 " + fmt(base))
-    : "占比分母为展示项合计 " + fmt(sum);
+  const baseNote = opt.base ? "占比分母 " + fmt(base) : "占比分母为展示项合计 " + fmt(sum);
   return card(opt.title || "", '<div class="sharebar">' + rows + "</div>", [opt.note, baseNote].filter(Boolean).join(" · "), opt.id);
 }
 

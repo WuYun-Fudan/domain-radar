@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { loadConfig, userAgent } from "../src/config.mjs";
 import { makeClient } from "../src/http.mjs";
 import { esearch } from "../src/sources/pubmed.mjs";
+import { scopeExpr } from "../src/sources/clinicaltrials.mjs";
 import { lastCompleteWeek } from "../src/store.mjs";
 import { parseTerms, buildQueries, verdict } from "../src/wizard.mjs";
 
@@ -33,9 +34,19 @@ async function probe(cfg) {
     const client = makeClient({ ...cfg, userAgent: userAgent(cfg) });
     const window = lastCompleteWeek();
     const r = await esearch(client, cfg, { q: cfg.queries.pubmed, from: window.start, to: window.end, datetype: "edat" });
-    return r.count;
+    let trials = null;
+    if (cfg.sources && cfg.sources.clinicaltrials) {
+      try {
+        const u = new URL("https://clinicaltrials.gov/api/v2/studies");
+        u.searchParams.set("countTotal", "true");
+        u.searchParams.set("pageSize", "1");
+        u.searchParams.set("filter.advanced", scopeExpr(cfg.queries.ctgov));
+        trials = (await client.json(u.toString())).totalCount;
+      } catch { trials = null; }
+    }
+    return { pubmed: r.count, trials };
   } catch (e) {
-    return null;
+    return { pubmed: null, trials: null };
   }
 }
 
@@ -53,13 +64,21 @@ async function main() {
     return;
   }
   const startYear = Number(await ask("起始年份", String(old.startYear || 1980))) || 1980;
+  const hasTrials = (await ask("这个领域有临床试验吗？（方法学/工程/非医学类通常选 n）(y/n)", "y")).toLowerCase().startsWith("y");
+  const hasIndustry = (await ask("需要看上市公司披露（SEC）吗？(y/n)", hasTrials ? "y" : "n")).toLowerCase().startsWith("y");
 
   const cfg = {
     ...old,
     domain,
     startYear,
     queries: buildQueries(terms),
-    criticalSources: old.criticalSources || ["pubmed", "openalex", "clinicaltrials"]
+    sources: {
+      ...(old.sources || {}),
+      clinicaltrials: hasTrials,
+      sec: hasIndustry,
+      gdelt: (old.sources || {}).gdelt === true
+    },
+    criticalSources: (old.criticalSources || ["pubmed", "openalex", "clinicaltrials"]).filter(src => src !== "clinicaltrials" || hasTrials)
   };
 
   console.log("\n将写入以下检索式：");
@@ -73,10 +92,12 @@ async function main() {
     runner.domain = cfg.domain;
     runner.startYear = cfg.startYear;
     runner.queries = cfg.queries;
-    const n = await probe(runner);
+    const { pubmed, trials } = await probe(runner);
     const window = lastCompleteWeek();
-    console.log("\n上周（" + window.start + " ~ " + window.end + "）新入库：" + (n == null ? "查询失败" : n + " 篇"));
-    console.log("判断：" + verdict(n).text);
+    console.log("\n上周（" + window.start + " ~ " + window.end + "）新入库：" + (pubmed == null ? "查询失败" : pubmed + " 篇"));
+    console.log("判断：" + verdict(pubmed).text);
+    if (trials === 0) console.log("提示：ClinicalTrials.gov 里没有匹配的试验，这个领域可能不需要试验数据，可把 sources.clinicaltrials 设为 false。");
+    else if (trials != null) console.log("相关临床试验：" + trials + " 项");
   }
 
   console.log("\n下一步：npm start   （生成报告到 report/index.html）");

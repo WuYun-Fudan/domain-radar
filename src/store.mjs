@@ -2,6 +2,26 @@
 // 约定：一周 = 上周一 ~ 上周日（完整自然周），周标签取“窗口自身”的 ISO 周，避免错位一周
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
+
+/** 配置指纹：领域或检索式一变，历史与缓存都必须隔离，否则会把两个领域的数据混成一条趋势 */
+export function configFingerprint(cfg) {
+  const raw = JSON.stringify({
+    domain: cfg.domain,
+    startYear: cfg.startYear,
+    weeklyMetric: cfg.weeklyMetric || "edat",
+    queries: cfg.queries || {}
+  });
+  return crypto.createHash("sha1").update(raw).digest("hex").slice(0, 12);
+}
+
+/** 历史是否属于当前配置。无指纹的旧文件用 domain 兜底判断 */
+export function historyMatches(history, cfg) {
+  if (!history || !Array.isArray(history.weeks)) return false;
+  if (history.domain && history.domain !== cfg.domain) return false;
+  if (history.fingerprint && history.fingerprint !== configFingerprint(cfg)) return false;
+  return true;
+}
 
 export const DAY = 864e5;
 export const toISODate = d => new Date(d).toISOString().slice(0, 10);

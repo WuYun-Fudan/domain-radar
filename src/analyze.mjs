@@ -94,9 +94,11 @@ export function annualGrowth(byYear, currentYear) {
 }
 
 /** 期相占比：分母为各期相之和 */
-export function phaseShares(phases, labels = {}) {
+export function phaseShares(phases, labels = {}, base = null) {
   const entries = Object.entries(phases || {}).map(([k, v]) => ({ phase: k, label: labels[k] || k, count: Number(v) || 0 }));
-  const total = entries.reduce((a, b) => a + b.count, 0);
+  const sum = entries.reduce((a, b) => a + b.count, 0);
+  // 分母优先用“全部相关试验数”：只有部分试验标注了期相，用已标注之和会让占比虚高
+  const total = Number(base) > 0 ? Number(base) : sum;
   return entries
     .map(e => ({ ...e, share: total ? round((e.count / total) * 100, 1) : null }))
     .sort((a, b) => b.count - a.count);
@@ -134,7 +136,10 @@ export function summarize({ comparison, keywordMovers, annual, phaseRows, countr
     out.push("最近一个完整年（" + last.year + "）发文同比 " + (last.growth >= 0 ? "+" : "") + last.growth + "%。");
   }
   const topPhase = (phaseRows || [])[0];
-  if (topPhase && topPhase.share != null) out.push("临床试验期相最多的是 " + topPhase.label + "，占 " + topPhase.share + "%。");
+  const phased = (phaseRows || []).reduce((a, b) => a + b.count, 0);
+  if (topPhase && topPhase.share != null && phased > 0) {
+    out.push("临床试验期相最多的是 " + topPhase.label + "，占全部相关试验的 " + topPhase.share + "%（" + phased + " 项标注了期相）。");
+  }
   const topCountry = (countryRows || [])[0];
   if (topCountry && topCountry.share != null) out.push("发文归属地以 " + topCountry.name + " 居首，占全库 " + topCountry.share + "%。");
   if ((keywordMovers || []).length) out.push("本周新晋高频词：" + keywordMovers.map(m => m.keyword).join("、") + "。");

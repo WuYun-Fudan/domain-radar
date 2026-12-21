@@ -27,6 +27,8 @@ export function loadEnv(rootDir) {
   return env;
 }
 
+export const ALL_SOURCE_NAMES = ["pubmed", "openalex", "clinicaltrials", "europepmc", "gdelt", "sec", "arxiv"];
+
 const DEFAULTS = {
   domain: "未命名领域",
   startYear: 1980,
@@ -47,7 +49,11 @@ export function loadConfig(rootDir) {
     openalex: process.env.OPENALEX_API_KEY || "",
     ncbi: process.env.NCBI_API_KEY || ""
   };
-  cfg.criticalSources = cfg.criticalSources.filter(s => s !== "gdelt" && s !== "sec" && s !== "arxiv" && s !== "europepmc");
+  // 数据源开关：不同领域适用的源不一样（例如方法学领域没有临床试验）
+  cfg.sources = { gdelt: false, ...(raw.sources || {}) };
+  if (raw.enableGdelt === true) cfg.sources.gdelt = true;
+  cfg.criticalSources = (cfg.criticalSources || []).filter(s => s !== "gdelt" && s !== "sec" && s !== "arxiv" && s !== "europepmc" && cfg.sources[s] !== false);
+  cfg.enabledSources = ALL_SOURCE_NAMES.filter(s => cfg.sources[s] !== false && (s !== "gdelt" || cfg.sources.gdelt === true));
   return cfg;
 }
 

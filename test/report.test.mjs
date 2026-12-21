@@ -59,6 +59,20 @@ test("周标签写入历史时使用窗口所在周，并记录口径版本", ()
   assert.deepEqual(entry.window, { start: "2026-12-14", end: "2026-12-20" });
 });
 
+test("停用临床试验后不再渲染试验相关卡片", () => {
+  const noTrialCfg = { ...cfg, sources: { ...(cfg.sources || {}), clinicaltrials: false } };
+  const derived = derive({ cfg: noTrialCfg, snapshot, history, weekLabel: "2026-W51" });
+  const entry = buildEntry({ weekLabel: "2026-W51", S: snapshot, derived, status: { pubmed: "ok" } });
+  const pages = renderPages({
+    cfg: noTrialCfg, snapshot, history: { weeks: [...history.weeks, entry] }, derived,
+    weekLabel: "2026-W51", genAt: "x", errors: {}, status: { pubmed: "ok" }
+  });
+  assert.ok(!/试验期相占比/.test(pages.indexHtml), "不应出现期相卡片");
+  assert.ok(!/相关临床试验总数/.test(pages.indexHtml), "不应出现试验总数 KPI");
+  assert.ok(!/近期启动的临床试验/.test(pages.indexHtml), "不应出现试验表格");
+  assert.match(pages.indexHtml, /已停用/, "状态表应说明该源已停用");
+});
+
 test("周报页面单独生成且包含统计窗口", () => {
   const { weeklyHtml } = render();
   assert.match(weeklyHtml, /2026-12-14 ~ 2026-12-20/);

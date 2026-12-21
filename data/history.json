@@ -348,7 +348,7 @@
     "start": "2026-12-14",
     "end": "2026-12-20"
    },
-   "collectedAt": "2026-12-21T13:21:31.580Z",
+   "collectedAt": "2026-12-21T13:41:46.214Z",
    "metricsVersion": 2,
    "datetype": "edat",
    "counts": {
@@ -495,11 +495,12 @@
    "sources": {
     "sec": "failed",
     "arxiv": "ok",
-    "europepmc": "ok",
+    "pubmed": "ok",
     "clinicaltrials": "ok",
-    "openalex": "ok",
-    "pubmed": "ok"
+    "europepmc": "ok",
+    "openalex": "ok"
    }
   }
- ]
+ ],
+ "fingerprint": "678295f7be3d"
 }

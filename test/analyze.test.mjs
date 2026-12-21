@@ -51,6 +51,13 @@ test("年度同比跳过未完结年份，并标记 partial", () => {
   assert.equal(last.growth, null);
 });
 
+test("期相占比：分母用全部相关试验，未标注期相的不让占比虚高", () => {
+  const rows = phaseShares({ PHASE4: 1 }, { PHASE4: "IV期" }, 15);
+  assert.equal(rows[0].share, 6.7);            // 1/15，而不是 1/1=100%
+  const noBase = phaseShares({ PHASE4: 1 }, { PHASE4: "IV期" });
+  assert.equal(noBase[0].share, 100);
+});
+
 test("期相与国家占比：分母正确", () => {
   const phases = phaseShares({ PHASE1: 1, PHASE2: 3 }, { PHASE1: "I期" });
   assert.equal(phases[0].label, "PHASE2");        // 未提供标签时回退原始 key

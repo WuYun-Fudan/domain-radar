@@ -48,7 +48,7 @@ export function derive({ cfg, snapshot: S, history, weekLabel }) {
   const movers = newKeywords(kw, weeksBefore);
   const currentYear = Number(String(weekLabel).slice(0, 4));
   const annual = annualGrowth(S.pubmedByYear || {}, currentYear);
-  const phaseRows = phaseShares(S.ctPhases || {}, PHASE_LABELS);
+  const phaseRows = phaseShares(S.ctPhases || {}, PHASE_LABELS, num(S.ctTotal));
   const countryRows = countryShares(S.oaByCountry || [], S.oaTotal || null);
   const missing = missingWeeks([...history.weeks.map(w => w.week), weekLabel]);
 
@@ -95,13 +95,14 @@ export function buildEntry({ weekLabel, S, derived, status }) {
 }
 
 /* ---------- 通用卡片 ---------- */
-function statusCard({ status, errors }) {
+function statusCard({ status, errors, sources }) {
+  const disabled = Object.entries(sources || {}).filter(([, v]) => v === false).map(([k]) => k);
   const rows = Object.entries(status).map(([name, st]) => {
     const prefix = { pubmed: "pubmed", openalex: "oa", clinicaltrials: "ct", europepmc: "epmc", gdelt: "gdelt", sec: "sec", arxiv: "arxiv" }[name] || name;
     const key = Object.keys(errors || {}).find(k => k.toLowerCase().startsWith(prefix));
     const label = { ok: "正常", partial: "部分字段失败", failed: "失败" }[st] || st;
     return [R.esc(name), R.esc(label), R.esc(key ? errors[key] : "")];
-  });
+  }).concat(disabled.map(name => [R.esc(name), R.esc("已停用"), R.esc("该领域不适用，可在 config.json 的 sources 中开启")]));
   return R.table(["数据源", "状态", "说明"], rows, { title: "采集状态", note: "数据源失败时对应卡片自动降级，并在注脚标明口径", id: "status" });
 }
 
@@ -149,16 +150,20 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
     errors: Object.keys(errors || {}), missing: d.missing
   });
 
+  // 不同领域适用范围不同：没有临床试验的领域（方法学、工程、社科等）不展示试验相关指标
+  const hasTrials = (cfg.sources || {}).clinicaltrials !== false;
+  const kpiItems = [
+    { label: "本周新入库文献（PubMed）", value: fmtN(num(S.pubmedWeek)), sub: S.week.start + " ~ " + S.week.end, delta: deltaOf("pubmed") }
+  ];
+  if (hasTrials) kpiItems.push({ label: "本周新启动试验", value: fmtN(num(S.ctWeek)), sub: "StartDate 落在本周；月首批量登记会使单周偏高", delta: deltaOf("trials") });
+  if ((cfg.sources || {}).europepmc !== false) kpiItems.push({ label: "本周 EuropePMC 收录", value: fmtN(num(S.epmcWeek)), sub: "同窗口", delta: deltaOf("epmc") });
+  kpiItems.push({ label: startYear + " 年起累计文献", value: fmtN(sumPubmed), sub: "PubMed Title/Abstract" });
+  if (hasTrials) kpiItems.push({ label: "相关临床试验总数", value: fmtN(num(S.ctTotal)), sub: "标题或干预名命中" });
+  if ((cfg.sources || {}).gdelt !== false) kpiItems.push({ label: "本周新闻样本", value: fmtN(d.gdeltN), sub: "GDELT" });
+
   const kpis = '<div id="top" style="grid-column:1/-1">' +
     R.banner(summary, "本周自动解读") +
-    R.kpiCards([
-      { label: "本周新入库文献（PubMed）", value: fmtN(num(S.pubmedWeek)), sub: S.week.start + " ~ " + S.week.end, delta: deltaOf("pubmed") },
-      { label: "本周新启动试验", value: fmtN(num(S.ctWeek)), sub: "StartDate 落在本周；月首批量登记会使单周偏高", delta: deltaOf("trials") },
-      { label: "本周 EuropePMC 收录", value: fmtN(num(S.epmcWeek)), sub: "同窗口", delta: deltaOf("epmc") },
-      { label: startYear + " 年起累计文献", value: fmtN(sumPubmed), sub: "PubMed Title/Abstract" },
-      { label: "相关临床试验总数", value: fmtN(num(S.ctTotal)), sub: "标题或干预名命中" },
-      { label: "本周新闻样本", value: fmtN(d.gdeltN), sub: "GDELT（可选源）" }
-    ]) + "</div>";
+    R.kpiCards(kpiItems) + "</div>";
 
   const bigJournal = R.sharebar((S.oaByJournalBig || []).map(g => ({ name: g.name, count: g.count })), {
     title: "📰 期刊分布（全库累计）", base: oaTotal, id: "full",
@@ -181,8 +186,19 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
   const weeklyJournal = toRows(d.journalCnt);
   const weeklyTopic = toRows(d.topicCnt);
 
+
   const litRows = d.art.map(p => [R.esc(p.date), link("https://pubmed.ncbi.nlm.nih.gov/" + p.pmid + "/", p.pmid), R.esc(R.trunc(p.title, 92)), R.esc(p.journal)]);
   const trialRows = (S.ctRecent || []).map(c => [R.esc(c.start), link("https://clinicaltrials.gov/study/" + c.nct, c.nct), R.esc(R.trunc(c.title, 76)), R.esc(c.phase), R.esc(R.trunc(c.sponsor, 24))]);
+  const phasedSum = d.phaseRows.reduce((a, b) => a + b.count, 0);
+  const trialPhaseCard = R.sharebar(d.phaseRows.map(p => ({ name: p.label, count: p.count })), {
+    title: "试验期相占比", base: num(S.ctTotal),
+    note: phasedSum === 0
+      ? "该领域没有标注期相的试验（观察性研究与非临床领域通常不标期相）"
+      : "占比分母为全部相关试验 " + fmtN(num(S.ctTotal)) + "；其中有 " + fmtN(phasedSum) + " 项标注了期相，其余未标注"
+  });
+  const sponsorCard = R.sharebar(d.sponsors, { title: "🏛 近期启动试验牵头方", note: "ClinicalTrials.gov 近期启动样本" });
+  const trialTable = R.table(["启动", "编号", "标题", "期相", "牵头方"], trialRows, { title: "近期启动的临床试验" });
+
   const newsRows = ((S.gdeltWeek && S.gdeltWeek.articles) || []).slice(0, 12).map(a => [R.esc((a.seendate || "").slice(0, 8)), link(a.url || "", R.trunc(a.title || "", 70)), R.esc(a.domain || "")]);
   const arxivRows = ((S.arxiv && S.arxiv.entries) || []).map(a => [R.esc(a.date), link(a.link, R.trunc(a.title, 84))]);
 
@@ -197,9 +213,9 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
     R.sharebar(weeklyJournal, { title: "📄 本周发文期刊（样本）", note: "本周入库最新 " + d.art.length + " 篇", base: d.art.length, maxN: 8, id: "week" }),
     R.sharebar(weeklyTopic, { title: "🧪 本周文章主题（样本）", note: "标题规则归类，一篇只计一类", base: d.art.length }),
     R.sharebar(d.kw.slice(0, 10), { title: "🔑 高频关键词（标题样本）", base: d.kwSampleSize, note: d.kwIsSample ? "OpenAlex 本次样本不足，沿用最近一期榜单" : "近90天 OpenAlex 标题 + 本周文献标题，共 " + d.kwSampleSize + " 条；占比=含该词的标题比例" }),
-    R.sharebar(d.phaseRows.map(p => ({ name: p.label, count: p.count })), { title: "试验期相占比", note: "分母为各期相之和；相关试验总数 " + fmtN(num(S.ctTotal)) }),
+    ...(hasTrials ? [trialPhaseCard] : []),
     R.sharebar(d.countryRows.slice(0, 5).map(c => ({ name: c.name, count: c.count })), { title: "国家/地区研究占比 Top5", base: oaTotal, note: "按 OpenAlex 论文归属国" }),
-    R.sharebar(d.sponsors, { title: "🏛 近期启动试验牵头方", note: "ClinicalTrials.gov 近期启动样本" }),
+    ...(hasTrials ? [sponsorCard] : []),
     annualTrendCard(S, d.annual),
     weeklySeriesCard(history, d.missing),
     R.hbar((S.oaBySource || []).map(g => ({ name: g.name, count: g.count })), { title: "期刊/来源 Top 10（OpenAlex）" }),
@@ -213,10 +229,10 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
         .map(x => ({ x: String(x.date).slice(4, 6) + "/" + String(x.date).slice(6, 8), y: Number(x.value) || 0 }))
     }], { title: "全球新闻热度（近90天，GDELT）", note: "GDELT 为可选源，接口限流较严" }),
     R.table(["日期", "PMID", "标题", "期刊"], litRows, { title: "本周新文献（" + S.week.start + " ~ " + S.week.end + "）", maxN: 30, id: "detail" }),
-    R.table(["启动", "编号", "标题", "期相", "牵头方"], trialRows, { title: "近期启动的临床试验" }),
+    ...(hasTrials ? [trialTable] : []),
     R.table(["日期", "标题", "来源"], newsRows, { title: "本周新闻样本（GDELT）" }),
     R.table(["日期", "标题"], arxivRows, { title: "arXiv 最新（方法/工具）" }),
-    statusCard({ status, errors })
+    statusCard({ status, errors, sources: cfg.sources })
   ];
 
   const subline = "领域：" + cfg.domain + " · 统计窗口 " + S.week.start + " ~ " + S.week.end +
@@ -238,9 +254,9 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
     R.sharebar(diseaseRows.slice(0, 10), { title: "🩺 本周疾病/适应症", note: "一篇可计入多类" }),
     R.sharebar(d.kw.slice(0, 10), { title: "🔑 高频关键词", base: d.kwSampleSize, note: "标题样本 " + d.kwSampleSize + " 条" }),
     R.table(["日期", "PMID", "标题", "期刊"], litRows, { title: "本周新文献", maxN: 30 }),
-    R.table(["启动", "编号", "标题", "期相", "牵头方"], trialRows, { title: "近期启动的临床试验" }),
+    ...(hasTrials ? [trialTable] : []),
     R.table(["日期", "标题", "来源"], newsRows, { title: "本周新闻样本" }),
-    statusCard({ status, errors })
+    statusCard({ status, errors, sources: cfg.sources })
   ];
   const weeklyHtml = R.page(cfg.domain + " · 周报 " + weekLabel, weeklyCards, { subline, footer });
 

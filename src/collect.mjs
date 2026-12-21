@@ -6,10 +6,12 @@ import * as openalex from "./sources/openalex.mjs";
 import * as clinicaltrials from "./sources/clinicaltrials.mjs";
 import * as misc from "./sources/misc.mjs";
 
-export const ALL_SOURCES = ["pubmed", "openalex", "clinicaltrials", "europepmc", "gdelt", "sec", "arxiv"];
-/* GDELT 官方限制 1 请求/5 秒且经常直接 429，默认关闭；需要时在 config.json 打开 enableGdelt */
+import { ALL_SOURCE_NAMES } from "./config.mjs";
+
+export const ALL_SOURCES = ALL_SOURCE_NAMES;
+/* 由 config.sources 决定启用哪些源：不同领域的适用数据源不同（如方法学领域无需临床试验） */
 export function enabledSources(cfg) {
-  return ALL_SOURCES.filter(name => name !== "gdelt" || cfg.enableGdelt === true);
+  return cfg.enabledSources || ALL_SOURCES;
 }
 
 export async function collect({ cfg, window, cache = null, sources = ALL_SOURCES, log = () => {} }) {
