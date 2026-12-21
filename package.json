@@ -1,0 +1,25 @@
+{
+  "name": "domain-radar",
+  "version": "2.0.0",
+  "description": "多源公开数据驱动的领域监测雷达：采集、统计、静态报告",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node radar.mjs",
+    "report": "node radar.mjs",
+    "demo": "node scripts/demo.mjs",
+    "test": "node test/run.mjs",
+    "migrate": "node scripts/migrate-history.mjs"
+  },
+  "keywords": [
+    "research-radar",
+    "openalex",
+    "pubmed",
+    "clinicaltrials",
+    "static-site"
+  ],
+  "license": "MIT"
+}

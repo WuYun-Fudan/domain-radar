@@ -1,0 +1,16 @@
+# 依赖（本项目零运行时依赖，此目录通常不存在）
+node_modules/
+
+# 本地密钥与联系方式
+.env
+.env.local
+
+# 运行时数据与生成物（demo 目录是示例站点，需提交）
+/data/*
+!/data/.gitkeep
+/report/
+
+# 杂项
+*.log
+.DS_Store
+Thumbs.db

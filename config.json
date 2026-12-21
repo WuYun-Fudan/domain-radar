@@ -1,0 +1,26 @@
+{
+  "domain": "药物靶点发现",
+  "startYear": 1980,
+  "contactEmail": "",
+  "weeklyMetric": "edat",
+  "criticalSources": [
+    "pubmed",
+    "openalex",
+    "clinicaltrials"
+  ],
+  "requestTimeoutMs": 25000,
+  "retry": {
+    "attempts": 3,
+    "baseDelayMs": 800
+  },
+  "queries": {
+    "pubmed": "(\"drug target\"[tiab] OR \"target identification\"[tiab] OR \"target deconvolution\"[tiab] OR \"target validation\"[tiab] OR \"therapeutic target\"[tiab])",
+    "epmc": "(\"drug target\" OR \"target identification\")",
+    "openalex": "\"drug target\"|\"target identification\"|\"target deconvolution\"|\"target validation\"|\"therapeutic target\"",
+    "ctgov": "\"drug target\" OR \"target identification\" OR \"target deconvolution\" OR \"target validation\"",
+    "gdelt": "\"target identification\" OR \"drug target\" sourcelang:english",
+    "sec": "\"drug target\"",
+    "arxiv": "drug target discovery"
+  },
+  "enableGdelt": false
+}

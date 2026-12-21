@@ -1,0 +1,161 @@
+{
+ "domain": "药物靶点发现",
+ "week": {
+  "start": "2026-12-14",
+  "end": "2026-12-20"
+ },
+ "collectedAt": "2026-12-21T00:00:00.000Z",
+ "pubmedDatetype": "edat",
+ "pubmedWeek": 334,
+ "pubmedByYear": {
+  "2023": 12140,
+  "2024": 13283,
+  "2025": 19150,
+  "2026": 21180
+ },
+ "pubmedRecent": [
+  {
+   "pmid": "41412345",
+   "title": "TREM2 agonism restores microglial phagocytosis in Alzheimer models",
+   "journal": "Nature Neuroscience",
+   "date": "2026 Dec 18"
+  },
+  {
+   "pmid": "41412346",
+   "title": "A covalent PROTAC degrader of KRAS G12D with in vivo efficacy",
+   "journal": "Cancer Cell",
+   "date": "2026 Dec 17"
+  },
+  {
+   "pmid": "41412347",
+   "title": "m5C RNA methylation drives temozolomide resistance in glioblastoma",
+   "journal": "Molecular Cancer",
+   "date": "2026 Dec 16"
+  }
+ ],
+ "epmcWeek": 77,
+ "oaTotal": 463929,
+ "oaByYear": [
+  {
+   "key": "2024",
+   "name": "2024",
+   "count": 35452
+  },
+  {
+   "key": "2025",
+   "name": "2025",
+   "count": 50273
+  },
+  {
+   "key": "2026",
+   "name": "2026",
+   "count": 56325
+  }
+ ],
+ "oaByJournalBig": [
+  {
+   "key": "https://openalex.org/S1",
+   "name": "Cancer Research",
+   "count": 14200
+  },
+  {
+   "key": "https://openalex.org/S2",
+   "name": "Blood",
+   "count": 6010
+  },
+  {
+   "key": "https://openalex.org/S3",
+   "name": "Scientific Reports",
+   "count": 5000
+  }
+ ],
+ "oaByTopicBig": [
+  {
+   "key": "https://openalex.org/F1",
+   "name": "Medicine",
+   "count": 205000
+  },
+  {
+   "key": "https://openalex.org/F2",
+   "name": "Biochemistry, Genetics",
+   "count": 156000
+  }
+ ],
+ "oaByKeywordsBig": [
+  {
+   "key": "https://openalex.org/K1",
+   "name": "therapeutic target",
+   "count": 160000
+  },
+  {
+   "key": "https://openalex.org/K2",
+   "name": "apoptosis",
+   "count": 32000
+  }
+ ],
+ "oaBySource": [
+  {
+   "key": "https://openalex.org/S1",
+   "name": "Cancer Research",
+   "count": 14200
+  }
+ ],
+ "oaByInst": [
+  {
+   "key": "https://openalex.org/I1",
+   "name": "Harvard University",
+   "count": 9000
+  }
+ ],
+ "oaByCountry": [
+  {
+   "code": "CN",
+   "name": "China",
+   "count": 132259
+  },
+  {
+   "code": "US",
+   "name": "United States",
+   "count": 129030
+  }
+ ],
+ "oaTitles": [
+  "TREM2 agonism in microglia",
+  "KRAS G12D PROTAC degrader"
+ ],
+ "ctTotal": 14214,
+ "ctPhases": {
+  "EARLY_PHASE1": 138,
+  "PHASE1": 596,
+  "PHASE2": 819,
+  "PHASE3": 543,
+  "PHASE4": 471
+ },
+ "ctWeek": 11,
+ "ctRecent": [
+  {
+   "nct": "NCT01234567",
+   "title": "A Phase I study of a novel target degrader",
+   "phase": "PHASE1",
+   "start": "2026-12-16",
+   "sponsor": "Example Pharma",
+   "status": "Recruiting"
+  }
+ ],
+ "secByYear": {
+  "2023": 120,
+  "2024": 140,
+  "2025": 160,
+  "2026": 175
+ },
+ "arxiv": {
+  "total": 13,
+  "entries": [
+   {
+    "title": "Deep learning for target deconvolution",
+    "date": "2026-12-15",
+    "link": "https://arxiv.org/abs/2601.00001"
+   }
+  ]
+ }
+}
