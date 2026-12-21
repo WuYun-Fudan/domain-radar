@@ -46,7 +46,12 @@ async function annualSeries(client, cfg, cache, currentYear) {
     const r = await esearch(client, cfg, { q: cfg.queries.pubmed, from: y + "-01-01", to: y + "-12-31" });
     years[y] = r.count;
   }
-  if (cache && cache.set) cache.set("pubmed-annual", { years, updatedAt: new Date().toISOString() });
+  // 只缓存已完结年份：当年还在增长，缓存下来会让明年拿到偏低的旧值
+  if (cache && cache.set) {
+    const complete = {};
+    for (const [y, v] of Object.entries(years)) if (Number(y) < currentYear) complete[y] = v;
+    cache.set("pubmed-annual", { years: complete, updatedAt: new Date().toISOString() });
+  }
   return years;
 }
 
