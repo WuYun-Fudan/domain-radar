@@ -41,8 +41,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "没有新的快照变更"
           else
-            STAMP=$(date -u +%G-W%V)
-            git commit -m "chore: 更新周快照 $STAMP [skip ci]"
+            git commit -m "chore: 更新周快照 $(date -u +%F) [skip ci]"
             git push
           fi
 
