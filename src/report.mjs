@@ -102,7 +102,7 @@ function statusCard({ status, errors }) {
     const label = { ok: "正常", partial: "部分字段失败", failed: "失败" }[st] || st;
     return [R.esc(name), R.esc(label), R.esc(key ? errors[key] : "")];
   });
-  return R.table(["数据源", "状态", "说明"], rows, { title: "采集状态", note: "数据源失败时对应卡片自动降级，并在注脚标明口径" });
+  return R.table(["数据源", "状态", "说明"], rows, { title: "采集状态", note: "数据源失败时对应卡片自动降级，并在注脚标明口径", id: "status" });
 }
 
 function weeklySeriesCard(history, missing) {
@@ -119,7 +119,7 @@ function annualTrendCard(S, annual) {
   const oaSeries = { name: "OpenAlex（出版年）", points: annual.map(r => ({ x: String(r.year), y: oa[String(r.year)] || 0 })) };
   const hasOa = Object.keys(oa).length > 0;
   return R.line(hasOa ? [pubmedSeries, oaSeries] : [pubmedSeries], {
-    title: "年度发文趋势", dualAxis: hasOa, height: 210,
+    title: "年度发文趋势", dualAxis: hasOa, height: 210, id: "trend",
     note: "两源口径与覆盖不同（OpenAlex 早期收录稀疏），左右刻度互相独立，勿跨线比高低" +
       (annual.some(r => r.partial) ? " · 当年未完结，仅作进行中参考" : "")
   });
@@ -149,7 +149,7 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
     errors: Object.keys(errors || {}), missing: d.missing
   });
 
-  const kpis = '<div style="grid-column:1/-1">' +
+  const kpis = '<div id="top" style="grid-column:1/-1">' +
     R.banner(summary, "本周自动解读") +
     R.kpiCards([
       { label: "本周新入库文献（PubMed）", value: fmtN(num(S.pubmedWeek)), sub: S.week.start + " ~ " + S.week.end, delta: deltaOf("pubmed") },
@@ -161,7 +161,7 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
     ]) + "</div>";
 
   const bigJournal = R.sharebar((S.oaByJournalBig || []).map(g => ({ name: g.name, count: g.count })), {
-    title: "📰 期刊分布（全库累计）", base: oaTotal,
+    title: "📰 期刊分布（全库累计）", base: oaTotal, id: "full",
     note: oaTotal ? "OpenAlex 全库 " + fmtN(oaTotal) + " 篇的分组统计" : "OpenAlex 本次未取到，暂用逐周累计样本"
   });
   const bigTopic = R.sharebar((S.oaByTopicBig || []).map(g => ({ name: g.name, count: g.count })), {
@@ -194,7 +194,7 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
     bigTopic,
     bigKeyword,
     R.sharebar(diseaseRows.slice(0, 10), { title: "🩺 疾病/适应症构成（逐周累计样本）", note: "按标题词典归类，一篇可计入多类" }),
-    R.sharebar(weeklyJournal, { title: "📄 本周发文期刊（样本）", note: "本周入库最新 " + d.art.length + " 篇", base: d.art.length, maxN: 8 }),
+    R.sharebar(weeklyJournal, { title: "📄 本周发文期刊（样本）", note: "本周入库最新 " + d.art.length + " 篇", base: d.art.length, maxN: 8, id: "week" }),
     R.sharebar(weeklyTopic, { title: "🧪 本周文章主题（样本）", note: "标题规则归类，一篇只计一类", base: d.art.length }),
     R.sharebar(d.kw.slice(0, 10), { title: "🔑 高频关键词（标题样本）", base: d.kwSampleSize, note: d.kwIsSample ? "OpenAlex 本次样本不足，沿用最近一期榜单" : "近90天 OpenAlex 标题 + 本周文献标题，共 " + d.kwSampleSize + " 条；占比=含该词的标题比例" }),
     R.sharebar(d.phaseRows.map(p => ({ name: p.label, count: p.count })), { title: "试验期相占比", note: "分母为各期相之和；相关试验总数 " + fmtN(num(S.ctTotal)) }),
@@ -212,7 +212,7 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
         .filter((x, i) => i % 3 === 0)
         .map(x => ({ x: String(x.date).slice(4, 6) + "/" + String(x.date).slice(6, 8), y: Number(x.value) || 0 }))
     }], { title: "全球新闻热度（近90天，GDELT）", note: "GDELT 为可选源，接口限流较严" }),
-    R.table(["日期", "PMID", "标题", "期刊"], litRows, { title: "本周新文献（" + S.week.start + " ~ " + S.week.end + "）", maxN: 30 }),
+    R.table(["日期", "PMID", "标题", "期刊"], litRows, { title: "本周新文献（" + S.week.start + " ~ " + S.week.end + "）", maxN: 30, id: "detail" }),
     R.table(["启动", "编号", "标题", "期相", "牵头方"], trialRows, { title: "近期启动的临床试验" }),
     R.table(["日期", "标题", "来源"], newsRows, { title: "本周新闻样本（GDELT）" }),
     R.table(["日期", "标题"], arxivRows, { title: "arXiv 最新（方法/工具）" }),
@@ -223,7 +223,11 @@ export function renderPages({ cfg, snapshot: S, history, derived, weekLabel, gen
     " · 周标签 " + weekLabel + " · 生成于 " + genAt + " · 每周自动更新";
   const footer = "数据源：PubMed E-utilities / OpenAlex / EuropePMC / ClinicalTrials.gov v2 / GDELT / SEC EDGAR / arXiv（均为公开免费接口）· 纯静态页面，可离线查看";
 
-  const indexHtml = R.page(cfg.domain + " · 领域雷达（累计视图）", cards, { subline, footer });
+  const NAV = [
+    { id: "top", label: "速览" }, { id: "full", label: "全库分布" }, { id: "week", label: "本周" },
+    { id: "trend", label: "趋势" }, { id: "detail", label: "明细" }, { id: "status", label: "采集状态" }
+  ];
+  const indexHtml = R.page(cfg.domain + " · 领域雷达（累计视图）", cards, { subline, footer, nav: NAV });
 
   const weeklyCards = [
     R.banner(summary, "本周速览"),

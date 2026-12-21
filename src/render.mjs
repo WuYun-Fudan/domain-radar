@@ -13,8 +13,8 @@ export function safeUrl(url) {
   return "";
 }
 
-export function card(title, inner, note) {
-  return '<div class="card"><h3>' + esc(title) + "</h3>" + inner + (note ? '<p class="note">' + esc(note) + "</p>" : "") + "</div>";
+export function card(title, inner, note, id) {
+  return '<div class="card"' + (id ? ' id="' + esc(id) + '"' : "") + "><h3>" + esc(title) + "</h3>" + inner + (note ? '<p class="note">' + esc(note) + "</p>" : "") + "</div>";
 }
 
 export function banner(lines, title) {
@@ -45,7 +45,7 @@ export function kpiCards(items) {
 // base 为占比分母。传全库总数时百分比才是“占全库”，否则只是“占展示项之和”，注脚会写明，避免误读
 export function sharebar(items, opt = {}) {
   const list = (items || []).filter(x => x.count > 0).slice(0, opt.maxN || 6);
-  if (!list.length) return card(opt.title || "", '<p class="note">暂无数据</p>', opt.note);
+  if (!list.length) return card(opt.title || "", '<p class="note">暂无数据</p>', opt.note, opt.id);
   const sum = list.reduce((a, b) => a + b.count, 0);
   const base = Number(opt.base) > 0 ? Number(opt.base) : sum;
   const max = Math.max(...list.map(i => i.count));
@@ -59,16 +59,16 @@ export function sharebar(items, opt = {}) {
   const baseNote = opt.base
     ? (base > sum ? "占比分母 " + fmt(base) + "（全库命中）" : "占比分母 " + fmt(base))
     : "占比分母为展示项合计 " + fmt(sum);
-  return card(opt.title || "", '<div class="sharebar">' + rows + "</div>", [opt.note, baseNote].filter(Boolean).join(" · "));
+  return card(opt.title || "", '<div class="sharebar">' + rows + "</div>", [opt.note, baseNote].filter(Boolean).join(" · "), opt.id);
 }
 
 export function badges(list, opt = {}) {
   const items = (list || []).slice(0, opt.maxN || 12);
-  if (!items.length) return card(opt.title || "", '<p class="note">本周无新晋关键词（Top 榜与历史一致或为首期）</p>', opt.note);
+  if (!items.length) return card(opt.title || "", '<p class="note">本周无新晋关键词（Top 榜与历史一致或为首期）</p>', opt.note, opt.id);
   return card(opt.title || "", '<div class="badges">' + items.map(x =>
     '<span class="badge">' + esc(x.keyword || x.name || x) +
     (x.count ? '<em>' + fmt(x.count) + "</em>" : "") + "</span>").join("") + "</div>",
-    opt.note || "本期首次进入高频榜的关键词");
+    opt.note || "本期首次进入高频榜的关键词", opt.id);
 }
 
 export function spotlight(items, opt = {}) {
@@ -87,7 +87,7 @@ export function spotlight(items, opt = {}) {
 
 export function hbar(items, opt = {}) {
   const list = (items || []).slice(0, opt.maxN || 10);
-  if (!list.length) return card(opt.title || "", '<p class="note">暂无数据</p>', opt.note);
+  if (!list.length) return card(opt.title || "", '<p class="note">暂无数据</p>', opt.note, opt.id);
   const W = 560, labW = 195, padR = 60, rowH = 24, H = list.length * rowH + 8;
   const max = Math.max(1, ...list.map(i => i.count));
   const bars = list.map((it, i) => {
@@ -97,7 +97,7 @@ export function hbar(items, opt = {}) {
       '<rect x="' + labW + '" y="' + y + '" width="' + w + '" height="16" rx="3" fill="' + COLORS[0] + '"/>' +
       '<text x="' + (labW + w + 5) + '" y="' + (y + 13) + '" font-size="11" fill="#111827">' + fmt(it.count) + (opt.unit || "") + "</text>";
   }).join("");
-  return card(opt.title || "", '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%">' + bars + "</svg>", opt.note);
+  return card(opt.title || "", '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%">' + bars + "</svg>", opt.note, opt.id);
 }
 
 // 折线图。dualAxis=true 时两条线各自归一（左右各一套刻度），避免量级差异把一条线压平
@@ -105,7 +105,7 @@ export function line(series, opt = {}) {
   const s0 = series && series[0];
   const labels = ((s0 && s0.points) || []).map(p => String(p.x));
   if (labels.length < 2) {
-    return card(opt.title || "", '<p class="note">' + esc(labels.length ? "仅一个数据点，随每周运行积累成曲线" : "暂无数据") + "</p>", opt.note);
+    return card(opt.title || "", '<p class="note">' + esc(labels.length ? "仅一个数据点，随每周运行积累成曲线" : "暂无数据") + "</p>", opt.note, opt.id);
   }
   const W = 560, padL = 58, padR = 58, padT = 14, padB = 34, height = opt.height || 200;
   const dual = !!(opt.dualAxis && series.length === 2 && series[1].points.length === s0.points.length);
@@ -133,15 +133,15 @@ export function line(series, opt = {}) {
   }).join("");
   const legend = series.length > 1 ? '<div class="legend">' + series.map((s, i) =>
     '<span><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + esc(s.name) + "</span>").join("") + "</div>" : "";
-  return card(opt.title || "", '<svg viewBox="0 0 ' + W + " " + height + '" style="width:100%">' + g + xt + paths + "</svg>" + legend, opt.note);
+  return card(opt.title || "", '<svg viewBox="0 0 ' + W + " " + height + '" style="width:100%">' + g + xt + paths + "</svg>" + legend, opt.note, opt.id);
 }
 
 export function table(headers, rows, opt = {}) {
   const list = (rows || []).slice(0, opt.maxN || 15);
-  if (!list.length) return card(opt.title || "", '<p class="note">暂无数据</p>', opt.note);
+  if (!list.length) return card(opt.title || "", '<p class="note">暂无数据</p>', opt.note, opt.id);
   const h = "<tr>" + headers.map(x => "<th>" + esc(x) + "</th>").join("") + "</tr>";
   const b = list.map(r => "<tr>" + r.map(c => "<td>" + c + "</td>").join("") + "</tr>").join("");
-  return card(opt.title || "", "<table>" + h + b + "</table>", opt.note);
+  return card(opt.title || "", "<table>" + h + b + "</table>", opt.note, opt.id);
 }
 
 const SPOT_CSS = ".spotrow{border-top:1px solid #eef0f3;padding:10px 2px}.spotrow:first-of-type{border-top:none}"
@@ -154,12 +154,14 @@ const SPOT_CSS = ".spotrow{border-top:1px solid #eef0f3;padding:10px 2px}.spotro
   + ".chip{background:#eef2ff;color:#4338ca;font-size:11px;padding:1px 8px;border-radius:10px}";
 
 export function page(title, cards, meta = {}) {
+  const navItems = Array.isArray(meta.nav) ? meta.nav.filter(n => n && n.id && n.label) : [];
+  const nav = navItems.length ? '<nav class="toc">' + navItems.map(n => '<a href="#' + esc(n.id) + '">' + esc(n.label) + "</a>").join("") + "</nav>" : "";
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + "</title>" +
 '<style>body{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;margin:0;background:#f3f4f6;color:#111827}header{background:#111827;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:12px;color:#9ca3af}main{max-width:1240px;margin:0 auto;padding:18px}' +
 '.banner{grid-column:1/-1;background:linear-gradient(90deg,#1d4ed8,#3b82f6);color:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 2px 6px rgba(29,78,216,.25)}.banner .bt{font-size:13px;font-weight:700;opacity:.85;margin-bottom:6px}.banner ul{margin:0;padding:0;list-style:none}.banner li{font-size:13px;line-height:1.9;padding-left:16px;position:relative}.banner li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:3px;background:#fff;opacity:.7}' +
 '.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px;grid-column:1/-1}.kpi{position:relative;background:#fff;border-radius:12px;padding:14px 16px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.kv{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.2}.kl{font-size:12px;color:#6b7280;margin-bottom:4px}.ks{font-size:11px;color:#9ca3af;margin-top:2px}.kd{margin-top:8px;font-size:15px;font-weight:700}.kd.up{color:#1d4ed8}.kd.down{color:#b45309}.kd.flat{color:#6b7280}.kds{font-size:11px;font-weight:400;color:#9ca3af;margin-left:6px}' +
-'.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}.card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08);min-width:0}.card h3{margin:0 0 10px;font-size:14px}.note{font-size:11px;color:#9ca3af;margin:8px 0 0}.legend{font-size:11px;color:#4b5563;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}.legend span{margin-right:14px}' +
+'.toc{position:sticky;top:0;z-index:9;display:flex;gap:6px;overflow-x:auto;padding:8px 20px;background:#fff;border-bottom:1px solid #e5e7eb;scrollbar-width:none}.toc::-webkit-scrollbar{display:none}.toc a{color:#374151;text-decoration:none;font-size:12px;padding:5px 12px;border-radius:999px;background:#f3f4f6;white-space:nowrap}.toc a:hover{background:#e0e7ff;color:#3730a3}.card{scroll-margin-top:56px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}.card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08);min-width:0}.card h3{margin:0 0 10px;font-size:14px}.note{font-size:11px;color:#9ca3af;margin:8px 0 0}.legend{font-size:11px;color:#4b5563;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}.legend span{margin-right:14px}' +
 '.sharebar .srow{display:flex;align-items:center;gap:8px;margin:7px 0}.sharebar .sn{width:120px;font-size:12px;color:#374151;text-align:right;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sharebar .sbar{flex:1;height:14px;background:#f3f4f6;border-radius:7px;overflow:hidden}.sharebar .sbar i{display:block;height:100%;border-radius:7px}.sharebar .sp{width:48px;font-size:12px;font-weight:600;flex:none}.sharebar .sc{width:52px;font-size:11px;color:#9ca3af;flex:none;text-align:right}' +
 '.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{display:inline-flex;align-items:center;gap:5px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}.badge em{font-style:normal;font-size:11px;color:#6366f1;font-weight:400}' +
-'table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #f0f0f0}th{color:#6b7280;font-weight:600}td a{color:#2563eb;text-decoration:none}td a:hover{text-decoration:underline}footer{max-width:1240px;margin:0 auto;padding:10px 28px 30px;font-size:11px;color:#9ca3af}' + SPOT_CSS + '</style></head><body><header><h1>' + esc(title) + "</h1><p>" + esc(meta.subline || "") + '</p></header><main><div class="grid">' + cards.join("\n") + '</div></main><footer>' + (meta.footer || "") + "</footer></body></html>";
+'table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #f0f0f0}th{color:#6b7280;font-weight:600}td a{color:#2563eb;text-decoration:none}td a:hover{text-decoration:underline}footer{max-width:1240px;margin:0 auto;padding:10px 28px 30px;font-size:11px;color:#9ca3af}' + SPOT_CSS + '</style></head><body><header><h1>' + esc(title) + "</h1><p>" + esc(meta.subline || "") + '</p></header>' + nav + '<main class="wrap"><div class="grid">' + cards.join("\n") + '</div></main><footer>' + (meta.footer || "") + "</footer></body></html>";
 }

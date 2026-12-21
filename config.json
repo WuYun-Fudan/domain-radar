@@ -8,6 +8,7 @@
     "openalex",
     "clinicaltrials"
   ],
+  "enableGdelt": false,
   "requestTimeoutMs": 25000,
   "retry": {
     "attempts": 3,
@@ -21,6 +22,5 @@
     "gdelt": "\"target identification\" OR \"drug target\" sourcelang:english",
     "sec": "\"drug target\"",
     "arxiv": "drug target discovery"
-  },
-  "enableGdelt": false
+  }
 }

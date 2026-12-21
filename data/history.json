@@ -1,0 +1,505 @@
+{
+ "domain": "药物靶点发现",
+ "weeks": [
+  {
+   "week": "2026-W49",
+   "window": {
+    "start": "2026-11-30",
+    "end": "2026-12-06"
+   },
+   "collectedAt": "2026-12-21T12:39:44.691Z",
+   "metricsVersion": 2,
+   "datetype": "edat",
+   "counts": {
+    "pubmedWeek": 358,
+    "epmcWeek": 233,
+    "ctWeek": 72,
+    "gdelt": 0,
+    "arxiv": 13
+   },
+   "totals": {
+    "pubmedSinceStart": 179901,
+    "openalex": 463929,
+    "trials": 14214
+   },
+   "keywordsTop": [
+    {
+     "name": "mechanisms therapeutic",
+     "count": 34
+    },
+    {
+     "name": "molecular mechanisms",
+     "count": 18
+    },
+    {
+     "name": "biomarker therapeutic",
+     "count": 14
+    },
+    {
+     "name": "emerging therapeutic",
+     "count": 10
+    },
+    {
+     "name": "promising therapeutic",
+     "count": 8
+    },
+    {
+     "name": "mendelian randomization",
+     "count": 8
+    },
+    {
+     "name": "biomarkers therapeutic",
+     "count": 7
+    },
+    {
+     "name": "ischemic stroke",
+     "count": 6
+    },
+    {
+     "name": "neurological disorders",
+     "count": 5
+    },
+    {
+     "name": "drug-target mendelian",
+     "count": 5
+    }
+   ],
+   "journals": {
+    "Angiogenesis": 1,
+    "Mol Divers": 2,
+    "J Physiol Pharmacol": 1,
+    "Int J Womens Health": 1,
+    "Vasc Health Risk Manag": 1,
+    "J Hematol": 1,
+    "Imeta": 1,
+    "Ther Adv Neurol Disord": 1,
+    "JID Innov": 1,
+    "Mol Ther Adv": 1,
+    "Neuroscience": 1,
+    "Chem Biol Interact": 1,
+    "Neurobiol Dis": 1,
+    "Biochem Pharmacol": 1,
+    "J Ethnopharmacol": 2,
+    "Comput Biol Chem": 1,
+    "Transl Oncol": 1,
+    "Phytomedicine": 3,
+    "Neoplasia": 1,
+    "Med Oncol": 2,
+    "J Chem Inf Model": 1,
+    "Med Mol Morphol": 1,
+    "J Neuroimmune Pharmacol": 1,
+    "J Biochem Mol Toxicol": 1,
+    "J Med Chem": 3,
+    "Front Mol Biosci": 1,
+    "Oncol Res": 3,
+    "Transl Cancer Res": 7,
+    "Kidney Int Rep": 1,
+    "MedComm (2020)": 1,
+    "Cancer Pathog Ther": 1,
+    "Mol Ther Oncol": 1,
+    "Front Endocrinol (Lausanne)": 1,
+    "Front Pharmacol": 2,
+    "iScience": 1,
+    "J Neurosci Res": 1,
+    "Infect Agent Cancer": 1,
+    "EMBO Mol Med": 1,
+    "Pharmacol Res": 1,
+    "Pharmacol Ther": 1,
+    "Eur J Pharmacol": 1,
+    "J Biol Chem": 1,
+    "Bioorg Med Chem Lett": 1,
+    "Neuron": 1,
+    "Cell": 1,
+    "EBioMedicine": 1,
+    "Biochem Cell Biol": 1,
+    "J Particip Med": 1,
+    "PLoS Biol": 1,
+    "Sci Adv": 1,
+    "IEEE J Biomed Health Inform": 1,
+    "Probiotics Antimicrob Proteins": 1,
+    "Cell Regen": 1,
+    "Inflammation": 1,
+    "Environ Sci Technol": 1,
+    "Clin Sci (Lond)": 1,
+    "Glia": 1,
+    "Mol Med Rep": 1,
+    "Ann Gastroenterol Surg": 1,
+    "ACS Omega": 1,
+    "Front Hum Neurosci": 1,
+    "Res Sq": 1,
+    "Comput Struct Biotechnol J": 1,
+    "bioRxiv": 4,
+    "J Cell Mol Med": 1,
+    "Zhongguo Xue Xi Chong Bing Fang Zhi Za Zhi": 1,
+    "Med Res Rev": 1,
+    "Phytother Res": 1,
+    "Cancer Rep (Hoboken)": 1,
+    "IUBMB Life": 1,
+    "Cell Commun Signal": 1,
+    "J Ovarian Res": 1,
+    "BMC Cancer": 1,
+    "BMC Pediatr": 1,
+    "BMC Bioinformatics": 1,
+    "BMC Neurosci": 1,
+    "Mini Rev Med Chem": 1,
+    "Curr Protein Pept Sci": 1,
+    "Endocr Metab Immune Disord Drug Targets": 1,
+    "Exp Mol Med": 1,
+    "Commun Med (Lond)": 1
+   },
+   "topics": {
+    "候选药物发现": 8,
+    "药理与活性研究": 64,
+    "靶点与机制": 9,
+    "AI与计算方法": 9,
+    "综述": 8,
+    "结构与药物化学": 2
+   },
+   "diseases": {
+    "肿瘤": 36,
+    "通用/未指明": 30,
+    "骨骼肌肉": 2,
+    "代谢": 8,
+    "消化/肝病": 5,
+    "神经与精神": 12,
+    "呼吸": 7,
+    "免疫与炎症": 12,
+    "心血管": 3,
+    "肾病": 1,
+    "感染": 1
+   },
+   "sources": {
+    "sec": "failed",
+    "arxiv": "ok",
+    "pubmed": "ok",
+    "clinicaltrials": "ok",
+    "europepmc": "ok",
+    "openalex": "ok"
+   }
+  },
+  {
+   "week": "2026-W50",
+   "window": {
+    "start": "2026-12-07",
+    "end": "2026-12-13"
+   },
+   "collectedAt": "2026-12-21T12:39:52.833Z",
+   "metricsVersion": 2,
+   "datetype": "edat",
+   "counts": {
+    "pubmedWeek": 355,
+    "epmcWeek": 84,
+    "ctWeek": 8,
+    "gdelt": 0,
+    "arxiv": 13
+   },
+   "totals": {
+    "pubmedSinceStart": 179901,
+    "openalex": 463929,
+    "trials": 14214
+   },
+   "keywordsTop": [
+    {
+     "name": "mechanisms therapeutic",
+     "count": 35
+    },
+    {
+     "name": "molecular mechanisms",
+     "count": 17
+    },
+    {
+     "name": "biomarker therapeutic",
+     "count": 14
+    },
+    {
+     "name": "emerging therapeutic",
+     "count": 10
+    },
+    {
+     "name": "hepatocellular carcinoma",
+     "count": 8
+    },
+    {
+     "name": "mendelian randomization",
+     "count": 8
+    },
+    {
+     "name": "promising therapeutic",
+     "count": 7
+    },
+    {
+     "name": "biomarkers therapeutic",
+     "count": 7
+    },
+    {
+     "name": "ischemic stroke",
+     "count": 6
+    },
+    {
+     "name": "neurological disorders",
+     "count": 5
+    }
+   ],
+   "journals": {
+    "Brain": 1,
+    "Biochim Biophys Acta Gen Subj": 1,
+    "Redox Biol": 2,
+    "Transl Oncol": 2,
+    "Mol Divers": 2,
+    "Hepatol Int": 1,
+    "J Pain Res": 1,
+    "Res Sq": 2,
+    "J Ethnopharmacol": 1,
+    "Int Immunopharmacol": 1,
+    "Aesthet Surg J": 1,
+    "Cell Rep": 1,
+    "Virus Genes": 1,
+    "Med Oncol": 2,
+    "Schizophr Bull": 1,
+    "Nephron": 1,
+    "FASEB J": 1,
+    "J Adv Pharm Technol Res": 1,
+    "Cureus": 1,
+    "Front Chem": 1,
+    "Front Cell Infect Microbiol": 1,
+    "Front Pharmacol": 2,
+    "Front Mol Biosci": 1,
+    "Int Rev Immunol": 1,
+    "Molecules": 6,
+    "Cells": 4,
+    "Int J Mol Sci": 16,
+    "J Clin Med": 1,
+    "Nutrients": 2,
+    "Cancers (Basel)": 1,
+    "Cancer Cell Int": 1,
+    "J Transl Med": 1,
+    "BMC Cancer": 1,
+    "Cell Death Dis": 1,
+    "Sci Bull (Beijing)": 1,
+    "Aerosp Med Hum Perform": 1,
+    "J Am Assoc Lab Anim Sci": 1,
+    "Chin Med Sci J": 1,
+    "Pharmacol Res": 1,
+    "Brain Behav Immun": 1,
+    "Biochim Biophys Acta Rev Cancer": 1,
+    "Mol Metab": 1,
+    "Arch Biochem Biophys": 1,
+    "J Biol Chem": 1,
+    "Exp Cell Res": 1,
+    "Psychiatry Res": 1,
+    "Eur J Med Chem": 2,
+    "Biochem Biophys Res Commun": 1,
+    "Anesth Analg": 1,
+    "Cancer Res": 1,
+    "Acc Chem Res": 1,
+    "Sci Adv": 1,
+    "PLoS One": 2,
+    "Aging Clin Exp Res": 1,
+    "Mol Genet Genomics": 1,
+    "Inflammation": 1,
+    "Arch Microbiol": 1,
+    "Eur Heart J": 1,
+    "Nephrol Dial Transplant": 1,
+    "Cancer Invest": 1,
+    "Protein Cell": 1,
+    "ESC Heart Fail": 1,
+    "Int J Mol Med": 1,
+    "Oncol Rep": 1,
+    "Int J Oncol": 1,
+    "J Pharm Anal": 1,
+    "ACS Omega": 1,
+    "Exp Ther Med": 1
+   },
+   "topics": {
+    "综述": 16,
+    "靶点与机制": 13,
+    "药理与活性研究": 54,
+    "AI与计算方法": 6,
+    "结构与药物化学": 6,
+    "候选药物发现": 4,
+    "临床研究": 1
+   },
+   "diseases": {
+    "通用/未指明": 30,
+    "肿瘤": 27,
+    "神经与精神": 9,
+    "代谢": 6,
+    "消化/肝病": 13,
+    "肾病": 4,
+    "免疫与炎症": 15,
+    "感染": 5,
+    "骨骼肌肉": 5,
+    "呼吸": 6,
+    "心血管": 6,
+    "血液": 1
+   },
+   "sources": {
+    "sec": "failed",
+    "arxiv": "ok",
+    "pubmed": "ok",
+    "clinicaltrials": "ok",
+    "openalex": "ok",
+    "europepmc": "ok"
+   }
+  },
+  {
+   "week": "2026-W51",
+   "window": {
+    "start": "2026-12-14",
+    "end": "2026-12-20"
+   },
+   "collectedAt": "2026-12-21T13:00:07.029Z",
+   "metricsVersion": 2,
+   "datetype": "edat",
+   "counts": {
+    "pubmedWeek": 334,
+    "epmcWeek": 77,
+    "ctWeek": 11,
+    "gdelt": 0,
+    "arxiv": 13
+   },
+   "totals": {
+    "pubmedSinceStart": 179901,
+    "openalex": 463929,
+    "trials": 14214
+   },
+   "keywordsTop": [
+    {
+     "name": "mechanisms therapeutic",
+     "count": 33
+    },
+    {
+     "name": "molecular mechanisms",
+     "count": 17
+    },
+    {
+     "name": "biomarker therapeutic",
+     "count": 14
+    },
+    {
+     "name": "emerging therapeutic",
+     "count": 11
+    },
+    {
+     "name": "promising therapeutic",
+     "count": 7
+    },
+    {
+     "name": "biomarkers therapeutic",
+     "count": 7
+    },
+    {
+     "name": "ischemic stroke",
+     "count": 6
+    },
+    {
+     "name": "neurological disorders",
+     "count": 5
+    },
+    {
+     "name": "drug-target mendelian",
+     "count": 5
+    },
+    {
+     "name": "therapeutic glioblastoma",
+     "count": 5
+    }
+   ],
+   "journals": {
+    "Adv Sci (Weinh)": 1,
+    "Br J Clin Pharmacol": 1,
+    "Biochim Biophys Acta Mol Basis Dis": 1,
+    "J Adv Res": 2,
+    "Brief Bioinform": 1,
+    "CNS Neurosci Ther": 2,
+    "Drug Des Devel Ther": 1,
+    "J Med Biochem": 1,
+    "Transl Neurodegener": 1,
+    "Ocul Surf": 1,
+    "Eur J Pharmacol": 1,
+    "Brain Behav Immun": 1,
+    "Ageing Res Rev": 1,
+    "Cell Signal": 1,
+    "J Invest Dermatol": 2,
+    "Clin Genitourin Cancer": 1,
+    "Biochem Biophys Res Commun": 1,
+    "Bioorg Med Chem": 1,
+    "FASEB J": 2,
+    "Cell Rep": 1,
+    "Alzheimers Dement": 29,
+    "Ophthalmol Sci": 1,
+    "J Inflamm Res": 1,
+    "RSC Adv": 1,
+    "Brain Commun": 1,
+    "J Korean Soc Radiol": 1,
+    "World J Methodol": 1,
+    "Front Oncol": 1,
+    "Int J Rheum Dis": 1,
+    "Expert Opin Investig Drugs": 1,
+    "Cell Biosci": 1,
+    "Arthritis Res Ther": 1,
+    "World J Surg Oncol": 1,
+    "Respir Res": 1,
+    "BMC Neurosci": 1,
+    "EMBO J": 1,
+    "J Mol Histol": 1,
+    "Int J Eat Disord": 1,
+    "Pharmacol Res": 1,
+    "Nanomedicine": 1,
+    "Free Radic Biol Med": 1,
+    "Tissue Cell": 1,
+    "Exp Mol Pathol": 1,
+    "Bioorg Chem": 1,
+    "Pediatr Neurol": 1,
+    "Int Immunopharmacol": 2,
+    "Phytomedicine": 2,
+    "J Med Chem": 2,
+    "Phytochem Anal": 1,
+    "Sci Adv": 1,
+    "Pathologie (Heidelb)": 1,
+    "Methods Mol Biol": 1,
+    "Invest Ophthalmol Vis Sci": 1,
+    "Transl Vis Sci Technol": 1,
+    "R I Med J (2013)": 1,
+    "Mol Med Rep": 1,
+    "Int J Mol Med": 1,
+    "Eur J Transl Myol": 1,
+    "J Gynecol Oncol": 1,
+    "Cell Biol Int": 2,
+    "Vet World": 1,
+    "ACS Omega": 2,
+    "RSC Med Chem": 1
+   },
+   "topics": {
+    "综述": 12,
+    "药理与活性研究": 69,
+    "结构与药物化学": 2,
+    "临床研究": 2,
+    "靶点与机制": 7,
+    "候选药物发现": 7,
+    "AI与计算方法": 1
+   },
+   "diseases": {
+    "肿瘤": 15,
+    "消化/肝病": 10,
+    "通用/未指明": 56,
+    "代谢": 6,
+    "免疫与炎症": 12,
+    "神经与精神": 9,
+    "肾病": 1,
+    "感染": 2,
+    "骨骼肌肉": 2,
+    "呼吸": 3,
+    "心血管": 2
+   },
+   "sources": {
+    "sec": "failed",
+    "arxiv": "ok",
+    "clinicaltrials": "ok",
+    "pubmed": "ok",
+    "openalex": "ok",
+    "europepmc": "ok"
+   }
+  }
+ ]
+}

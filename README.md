@@ -19,19 +19,59 @@
 - **可追溯**：每周快照落盘为 `data/snapshots/<ISO周>.json`，可用 `--from` 离线重渲染。
 - **可补采**：`--week 2026-W50` 可重新采集历史上某一周，补上漏跑的数据。
 
-## 快速开始
+## 三种用法
 
-要求 Node.js >= 20（使用内置 fetch）。
+### 方式一：不用装任何东西，让它每周自己在云端跑（推荐）
 
-```bash
-git clone <repo-url> && cd domain-radar
-cp .env.example .env        # 填 OpenAlex key 与联系邮箱
-npm start                   # 采集上一个完整自然周并生成报告
+适合「我只想每周收到一份自己领域的报告」。全程在浏览器里点，不需要本地环境：
+
+1. 点右上角 **Fork**，复制到你自己的账号下。
+2. 仓库 **Settings → Secrets and variables → Actions**，新建两个 secret：
+   - `OPENALEX_API_KEY`（[openalex.org](https://openalex.org) 免费注册即得，不配会共用出口 IP 的每日额度）
+   - `CONTACT_EMAIL`（你的邮箱，写入 User-Agent；NCBI/SEC 都要求真实联系方式）
+3. 仓库 **Settings → Pages → Source** 选 **GitHub Actions**。
+4. 改 `config.json` 里的 `domain` 与 `queries`（或本地跑一次 `npm run setup` 向导），提交。
+5. 到 **Actions** 页签点一次 **Run workflow** 试跑，之后每周一 08:00（北京时间）自动更新，网址形如：
+
+```
+https://<你的用户名>.github.io/domain-radar/
 ```
 
-打开 `report/index.html` 即可。
+周趋势之所以能累积，是因为工作流会把 `data/history.json` 提交回仓库；其余运行时数据不入库。
 
-**关于密钥**：`.env`（已在 .gitignore 中）可配置三项：
+### 方式二：本地跑一次，看自己的领域
+
+要求 Node.js >= 20（只用内置模块，没有依赖）。
+
+```bash
+git clone https://github.com/<你>/domain-radar.git
+cd domain-radar
+cp .env.example .env        # 填 OPENALEX_API_KEY 与 CONTACT_EMAIL
+npm run setup               # 交互式配置：领域名 + 检索词，顺带检查体量是否合适
+npm start                   # → report/index.html
+```
+
+`npm run setup` 会问你领域名和几个英文检索词，自动拼好 PubMed / OpenAlex / ClinicalTrials / SEC / arXiv 各自的检索式，并联网告诉你「上周命中多少篇、这个量级合不合适」（推荐区间：每周 20–500 篇）。
+
+跑不动或者结果空的时候先跑体检：
+
+```bash
+npm run doctor
+```
+
+它会逐项检查 Node 版本、密钥、以及四个主要数据源是否可达，直接告诉你卡在哪。
+
+### 方式三：挂在自己的服务器上
+
+```cron
+0 0 * * 1  cd /path/to/domain-radar && node radar.mjs >> radar.log 2>&1
+```
+
+关键源失败时进程返回非零码，可直接接告警。
+
+## 密钥
+
+`.env`（已在 .gitignore 中）可配置三项：
 
 | 变量 | 作用 | 是否必需 |
 |---|---|---|
@@ -145,6 +185,8 @@ src/
   store.mjs                     ISO 周计算与持久化
   text.mjs                      标题分词、主题与疾病归类
 test/                           单元测试（node:test，离线可跑）
+scripts/setup.mjs               交互式配置向导（换领域）
+scripts/doctor.mjs              环境与数据源自检
 scripts/demo.mjs                用固定快照生成示例站点
 scripts/migrate-history.mjs     一次性迁移：修正旧版周标签错位
 fixtures/                       测试与示例使用的固定快照

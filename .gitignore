@@ -5,9 +5,10 @@ node_modules/
 .env
 .env.local
 
-# 运行时数据与生成物（demo 目录是示例站点，需提交）
+# 运行时数据：只保留跨周累积的 history.json，快照/缓存/日志不入库
 /data/*
 !/data/.gitkeep
+!/data/history.json
 /report/
 
 # 杂项
